@@ -1,0 +1,36 @@
+# Python 3.11+ (перевірено на 3.13). Встановлення: pip install -r requirements.txt
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+
+# БД: MS SQL Server через ODBC Driver 18
+SQLAlchemy[asyncio]>=2.0.30,<2.1   # 2.1 змінює async-API; greenlet потрібен для AsyncSession
+greenlet>=3.0
+pyodbc>=5.1
+aioodbc>=0.5
+alembic>=1.13
+
+pydantic>=2.7,<3
+pydantic-settings>=2.3
+email-validator>=2.1
+
+# Безпека
+python-jose[cryptography]>=3.3
+bcrypt>=4.1
+
+# Фонові задачі, MQTT, логування
+APScheduler>=3.10,<4
+paho-mqtt>=2.0,<3
+structlog>=24.1
+httpx>=0.27
+
+# Звіти та імпорт/експорт
+openpyxl>=3.1
+reportlab>=4.2
+
+# Web Push сповіщення
+pywebpush>=2.0
+segno>=1.6          # QR-код для підключення Telegram з телефона
+
+# Часові пояси (на Windows у системі немає бази IANA для zoneinfo)
+tzdata; sys_platform == "win32"

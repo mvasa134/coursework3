@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f1522">
+<title>Вуличне освітлення — диспетчерська</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1522'/%3E%3Ccircle cx='16' cy='14' r='7' fill='%23f2b100'/%3E%3Crect x='13' y='22' width='6' height='3' rx='1' fill='%23f2b100'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+<script>try{var t=localStorage.getItem('ui_theme');t=t?JSON.parse(t):(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;if(JSON.parse(localStorage.getItem('ui_sideCollapsed')||'false'))document.documentElement.classList.add('pre-collapsed')}catch(e){}</script>
+</head>
+<body>
+<noscript><p style="padding:24px">Для роботи диспетчерської потрібен JavaScript.</p></noscript>
+
+<div id="auth" hidden></div>
+
+<div id="app" hidden>
+  <aside class="sidebar" id="sidebar" aria-label="Навігація">
+    <div class="brand"><div class="brand-dot" id="brandIcon"></div><div class="brand-txt">Вуличне освітлення<small>Диспетчерська</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <a href="#profile" class="side-user" id="sideUser"></a>
+      <button type="button" class="btn collapse-btn" id="collapseBtn" title="Згорнути меню"></button>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="btn ghost icon menu-btn" id="menuBtn" aria-label="Меню"></button>
+      <div class="page-title"><div class="crumb" id="crumb"></div><h1 id="title"></h1></div>
+      <div class="top-actions">
+        <button type="button" class="search-btn" id="quickSearchBtn" title="Пошук по мережі (Ctrl+K)"></button>
+        <span class="status-pill" id="healthBadge" title="Стан сервера"><i></i><span>API</span></span>
+        <button type="button" class="btn ghost icon" id="autoRefBtn" title="Автооновлення кожні 15 с"></button>
+        <button type="button" class="btn ghost icon" id="themeBtn" title="Перемкнути тему"></button>
+        <button type="button" class="btn ghost icon bell" id="bellBtn" title="Відкриті аварії"></button>
+        <div class="menu-wrap">
+          <button type="button" class="btn ghost icon" id="userBtn" aria-haspopup="menu" aria-label="Меню користувача" style="padding:0"></button>
+          <div class="menu" id="userMenu" role="menu"></div>
+        </div>
+      </div>
+    </header>
+    <main class="content" id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="modal" class="modal-bg" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box md">
+    <div class="modal-hd">
+      <h3 id="modalTitle"></h3>
+      <button type="button" class="btn ghost icon sm" id="modalClose" aria-label="Закрити"></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+<div id="confirm" class="confirm-bg" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/core.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/resources.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/users.js"></script>
+<script src="js/notify.js"></script>
+<script src="js/route.js"></script>
+<script src="js/workorders.js"></script>
+<script src="js/shell.js"></script>
+</body>
+</html>

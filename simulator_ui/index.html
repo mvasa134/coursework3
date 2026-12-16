@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Симулятор ШУВО · вуличне освітлення</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/ui/sim.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">💡</span><div><b>Симулятор ШУВО</b><small>вуличне освітлення · MQTT</small></div></div>
+  <div class="pills">
+    <span class="pill" id="pMqtt" title="З'єднання симулятора з MQTT-брокером"><i></i><span>MQTT</span></span>
+    <span class="pill" id="pWs" title="З'єднання сторінки з симулятором"><i></i><span>UI</span></span>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="ctl">
+    <div class="seg" id="lightSeg" title="Освітленість для датчиків світла">
+      <button data-m="auto" title="За часом доби">🕒 Авто</button><button data-m="day">☀️ День</button><button data-m="dusk">🌆 Сутінки</button><button data-m="night">🌙 Ніч</button>
+    </div>
+    <label class="field-inline" title="Як часто контролери надсилають телеметрію">Інтервал
+      <select id="interval"><option>2</option><option>5</option><option>10</option><option>15</option><option>30</option><option>60</option></select> с</label>
+    <button class="btn" id="btnPause" title="Призупинити / продовжити телеметрію">⏸</button>
+    <button class="btn" id="btnTick" title="Надіслати телеметрію зараз">⟳ <span id="countdown">—</span></button>
+    <div class="menu">
+      <button class="btn" id="btnMenu" aria-haspopup="true">☰</button>
+      <div class="menu-pop" id="menuPop" hidden>
+        <button data-act="save">💾 Зберегти стан</button>
+        <button data-act="load">📂 Завантажити зі збереження</button>
+        <button data-act="sensors">🔌 Датчики всім світильникам</button>
+        <button data-act="registerAll">📡 Перереєструвати всі ШУВО</button>
+        <hr>
+        <button data-act="reset" class="danger-t">🗑 Очистити симулятор</button>
+        <div class="menu-note" id="saveNote"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <nav class="tabs" role="tablist">
+      <button data-tab="objects" class="on">🎛 Об'єкти</button>
+      <button data-tab="scenarios">⚡ Сценарії</button>
+      <button data-tab="log">📜 Журнал <span class="cnt" id="logBadge" hidden></span></button>
+    </nav>
+
+    <section class="tab" id="tab-objects">
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Пошук: ШУВО, вулиця, №…">
+        <div class="chips" id="filterChips">
+          <button data-f="all" class="on">Усі</button><button data-f="fault">Аварії</button><button data-f="offline">Офлайн</button>
+        </div>
+      </div>
+      <div class="add-row">
+        <button class="btn primary" id="btnGen">＋ Вулиця</button>
+        <button class="btn" id="btnAddCtrl">＋ ШУВО</button>
+        <button class="btn" id="btnOsm" title="Автоматично розставити світильники вздовж доріг району (потрібен інтернет)">🗺 З OSM</button>
+      </div>
+      <div id="ctrlList" class="ctrl-list"></div>
+    </section>
+
+    <section class="tab" id="tab-scenarios" hidden>
+      <div class="sc-target">
+        <label>Об'єкт<select id="scSerial"><option value="">🎲 Випадковий ШУВО</option></select></label>
+        <label>Тривалість<select id="scDur">
+          <option value="">до ремонту</option><option value="60">1 хв</option><option value="180" selected>3 хв</option>
+          <option value="600">10 хв</option><option value="1800">30 хв</option></select></label>
+        <label>Кількість<input type="number" id="scCount" value="3" min="1" max="200"></label>
+      </div>
+      <p class="hint">Несправність з тривалістю зникає сама — бекенд побачить нормальну телеметрію і підтвердить закриття аварії.</p>
+      <div class="sc-grid" id="scGrid"></div>
+    </section>
+
+    <section class="tab" id="tab-log" hidden>
+      <div class="stats" id="stats"></div>
+      <div class="toolbar">
+        <input type="search" id="logSearch" placeholder="Фільтр журналу…">
+        <div class="chips small" id="logKinds"></div>
+      </div>
+      <div class="log-actions">
+        <label class="chk"><input type="checkbox" id="logFollow" checked> прокручувати</label>
+        <button class="btn sm" id="btnLogClear">Очистити</button>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+  </aside>
+
+  <main class="mapwrap">
+    <div id="map"></div>
+    <div class="legend" id="legend"></div>
+    <div class="pickbar" id="pickbar" hidden><span id="pickText">Клацніть на карті</span><button class="btn sm" id="pickCancel">Скасувати</button></div>
+    <aside class="drawer" id="drawer" hidden></aside>
+  </main>
+</div>
+
+<div class="modal-back" id="modalBack" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toasts" id="toasts"></div>
+
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script src="/ui/sim.js"></script>
+</body>
+</html>
